@@ -7,6 +7,8 @@ A powerful TypeScript logger package that tracks request IDs throughout API call
 - 🔍 **Request ID Tracking**: Automatically tracks request IDs across your entire request lifecycle
 - 🔄 **AsyncLocalStorage**: Uses Node.js AsyncLocalStorage for context propagation without parameter passing
 - 🎨 **Colored Logs**: Optional colored console output for better readability
+- 🚦 **Log Level Filtering**: Configure minimum log level to reduce noise in production
+- 🔐 **Sensitive Field Redaction**: Automatically redact secrets in context/meta payloads
 - 📦 **Framework Agnostic Core**: Use with Express, NestJS, or standalone
 - 💪 **TypeScript First**: Full TypeScript support with type definitions
 - 🎯 **Zero Dependencies**: Core logger has no runtime dependencies
@@ -219,6 +221,8 @@ function someFunction() {
 interface LoggerOptions {
   serviceName?: string;      // Service name for logs (default: 'app')
   enableColors?: boolean;    // Enable colored output (default: true)
+  minLevel?: LogLevel;       // Minimum emitted level (default: DEBUG)
+  redactKeys?: string[];     // Keys to mask in context/meta payloads
 }
 ```
 
@@ -274,6 +278,24 @@ const userLogger = logger.child({
 
 userLogger.info('Processing user data');
 // All logs will include userId and module
+```
+
+### Production-Safe Logging
+
+```typescript
+import { RequestLogger, LogLevel } from '@your-scope/request-logger';
+
+const logger = new RequestLogger({
+  serviceName: 'payments-api',
+  minLevel: LogLevel.INFO,
+  redactKeys: ['password', 'token', 'authorization'],
+});
+
+logger.debug('This will not be printed in production');
+logger.info('Payment created', {
+  amount: 2500,
+  authorization: 'Bearer abc123', // redacted in output
+});
 ```
 
 ## Benefits of AsyncLocalStorage
